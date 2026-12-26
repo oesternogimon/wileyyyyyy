@@ -185,91 +185,9 @@
   }
   function renderED(){
     document.getElementById('ed-cnt').textContent='発見：'+unlocked.length+' / 10';
-    document.getElementById('ed-list').innerHTML=EDS.map(e=>{
-      let op=unlocked.includes(e.id);
-      return '<div class="ed-item '+(op?'open':'')+'"><div class="ed-title">ED'+e.id+'：'+(op?e.t:'？？？')+'</div>'+(op?'<div class="ed-cond">条件：'+e.c+'</div>':'')+'</div>';
-    }).join('');
-  }
-  function clearTimers(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null;} }
-
-  function tapRst(){
-    rstCount++;
-    clearTimeout(rstTimer);
-    if(rstCount>=5){
-      rstCount=0;
-      triggerED(7);
-      return;
-    }
-    rstTimer=setTimeout(()=>{rstCount=0;},1200);
-    rst();
-  }
-  function rst(){
-    clearTimers();
-    let a=['ウ','ィ','リ','ー'];
-    do{ a.sort(()=>Math.random()-0.5); }while(a.join('')==='ウィリー');
-    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; curState=0;
-    vis(0); rnd();
-    waitTimer=setTimeout(()=>{ if(curState===0) triggerED(8); },9000);
-  }
-  function tapBike(){
-    if(curState===2) triggerED(10);
-    else if(curState===0||curState===1||curState===3) triggerED(5);
-  }
-  function triggerED(n){
-    if(curState===n)return;
-    clearTimers();
-    curState=n;
-    for(let i=0;i<4;i++) ts[i].u=true;
-    saveED(n);
-    vis(n); rnd();
-  }
-  function pk(i){
-    if(curState!==0)return;
-    let e=ss.indexOf(null); if(e<0||ts[i].u)return;
-    ts[i].u=true; ss[e]=ts[i]; rnd();
-    if(!ss.includes(null)){
-      clearTimers();
-      let w=ss.map(x=>x.c).join('');
-      let n=(w==='ウィリー'?1:w==='ウリィー'?2:w==='ーリィウ'?3:4);
-      curState=n; saveED(n); vis(n); rnd();
-      if(n===1) waitTimer=setTimeout(()=>{ if(curState===1) triggerED(9); },30000);
-    }
-  }
-  function rm(e){
-    if(curState!==0||!ss[e])return;
-    ss[e].u=false; ss[e]=null; rnd();
-  }
-  function vis(s){
-    const $=id=>document.getElementById(id);
-    $('st').className='stage'+(s===2?' wry':s===3?' rev':(s===4||s===5||s===10)?' fail stop':s===6?' rr stop':s===7?' btd stop':s===8?' zw stop':s===9?' home stop':'');
-<script>
-  const EDS=[
-    {id:1,t:'ウィリー成功',c:'「ウィリー」を完成させる'},
-    {id:2,t:'WRY走行',c:'「ウリィー」を完成させる'},
-    {id:3,t:'逆走ウィリー',c:'「ーリィウ」を完成させる'},
-    {id:4,t:'メロスの絶叫',c:'ハズレの並び順で転倒する'},
-    {id:5,t:'接触事故（大爆発）',c:'通常走行中のバイクをタップ'},
-    {id:6,t:'ロードローラーだッ！',c:'空の雲をタップする'},
-    {id:7,t:'バイツァ・ダスト',c:'リセットボタンを5連打する'},
-    {id:8,t:'そして時は動き出す…',c:'待機中に9秒間放置する'},
-    {id:9,t:'穏やかな生活（帰宅）',c:'ウィリー成功のまま30秒放置'},
-    {id:10,t:'貧弱！貧弱ゥ！',c:'WRY走行中のバイクをタップ'}
-  ];
-  let unlocked=JSON.parse(localStorage.getItem('wry_eds')||'[]');
-  let ts=[], ss=[null,null,null,null], curState=0, rstCount=0, rstTimer=null, waitTimer=null;
-
-  function saveED(n){
-    if(n>=1 && !unlocked.includes(n)){
-      unlocked.push(n);
-      localStorage.setItem('wry_eds',JSON.stringify(unlocked));
-    }
-    renderED();
-  }
-  function renderED(){
-    document.getElementById('ed-cnt').textContent='発見：'+unlocked.length+' / 10';
     let html='';
     for(let i=0;i<EDS.length;i++){
-      let e=EDS.item(i);
+      let e=EDS.slice(i,i+1).pop();
       let op=unlocked.includes(e.id);
       html+='<div class="ed-item '+(op?'open':'')+'"><div class="ed-title">ED'+e.id+'：'+(op?e.t:'？？？')+'</div>'+(op?'<div class="ed-cond">条件：'+e.c+'</div>':'')+'</div>';
     }
@@ -299,13 +217,15 @@
   function triggerED(n){
     if(curState===n)return;
     clearTimers(); curState=n;
-    for(let i=0;i<4;i++) ts.item(i).u=true;
+    for(let i=0;i<4;i++) ts.slice(i,i+1).pop().u=true;
     saveED(n); vis(n); rnd();
   }
   function pk(i){
     if(curState!==0)return;
-    let e=ss.indexOf(null); if(e<0||ts.item(i).u)return;
-    ts.item(i).u=true; ss.splice(e,1,ts.item(i)); rnd();
+    let e=ss.indexOf(null);
+    let item=ts.slice(i,i+1).pop();
+    if(e<0||item.u)return;
+    item.u=true; ss.splice(e,1,item); rnd();
     if(!ss.includes(null)){
       clearTimers();
       let w=ss.map(x=>x.c).join('');
@@ -315,8 +235,9 @@
     }
   }
   function rm(e){
-    if(curState!==0||!ss.item(e))return;
-    ss.item(e).u=false; ss.splice(e,1,null); rnd();
+    let item=ss.slice(e,e+1).pop();
+    if(curState!==0||!item)return;
+    item.u=false; ss.splice(e,1,null); rnd();
   }
   function vis(s){
     const $=id=>document.getElementById(id);
@@ -360,22 +281,23 @@
       9:{c:'badge ok',g:'ED9 帰宅',m:'30秒間ウィリーし続けて無事家に到着した！',k:'#d97706',t:'植物のように穏やかな生活'},
       10:{c:'badge fail',g:'ED10 返討',m:'WRY走行中に触ったらブロックされて弾かれた！',k:'#b45309',t:'貧弱！貧弱ゥ！'}
     };
-    let d=info[s];
+    let d=info.valueOf()[s];
     $('bg').className=d.c; $('bg').textContent=d.g; $('ms').textContent=d.m;
     if(s!==0){$('bx').setAttribute('stroke',d.k);$('bx').setAttribute('fill',s===2||s===6||s===10?'#fef08a':'#fff');$('bt').textContent=d.t;}
   }
   function rnd(){
     let c=curState===0?'':(curState===1||curState===3||curState===9)?'ok':(curState===2||curState===6||curState===10)?'wry':'fail';
     for(let i=0;i<4;i++){
+      let sItem=ss.slice(i,i+1).pop();
       let elS=document.getElementById('s'+i);
-      elS.textContent=ss.item(i)?ss.item(i).c:'';
-      elS.className='slot'+(ss.item(i)?' filled':'')+(c?' '+c:'');
+      elS.textContent=sItem?sItem.c:'';
+      elS.className='slot'+(sItem?' filled':'')+(c?' '+c:'');
+      let tItem=ts.slice(i,i+1).pop();
       let elT=document.getElementById('t'+i);
-      elT.textContent=ts.item(i).c;
-      elT.className='tile'+(ts.item(i).u?' used':'');
+      elT.textContent=tItem.c;
+      elT.className='tile'+(tItem.u?' used':'');
     }
   }
-  Array.prototype.item=function(i){return this[i];};
   renderED();
   rst();
 </script>
