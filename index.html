@@ -10,25 +10,33 @@
   .header { width: 100%; max-width: 500px; text-align: center; margin-bottom: 12px; }
   .header h1 { margin: 0 0 6px; font-size: 20px; color: #facc15; letter-spacing: 0.05em; }
   .header p { margin: 0; font-size: 13px; color: #e4e4e7; background: #27272a; padding: 8px 12px; border-radius: 10px; border: 1px solid #3f3f46; }
-  .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: background 0.3s; }
+  .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: background 0.3s, filter 0.3s; }
   .stage.wry { background: #713f12; animation: shake 0.12s infinite; }
   .stage.fail { background: #1e293b; }
+  .stage.rr { background: #422006; animation: shake 0.08s 4; }
+  .stage.btd { background: #4c0519; animation: shake 0.06s 6; }
+  .stage.zw { filter: grayscale(100%) contrast(130%); }
+  .stage.home { background: #fed7aa; }
   svg { width: 100%; height: 100%; display: block; }
   @keyframes roadMove { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 84; } }
   @keyframes windMove { from { transform: translateX(520px); } to { transform: translateX(-150px); } }
-  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 75% { transform: translate(3px,-2px); } }
+  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-4px,3px); } 75% { transform: translate(4px,-3px); } }
   @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   @keyframes glow { 0%,100% { filter: drop-shadow(0 0 6px #fef08a); } 50% { filter: drop-shadow(0 0 18px #facc15); } }
+  @keyframes dropRR { 0% { transform: translateY(-200px); } 100% { transform: translateY(0); } }
+  @keyframes popExp { 0% { transform: scale(0.2); } 100% { transform: scale(1); } }
   .road-line { animation: roadMove 0.4s linear infinite; }
   .stage.wry .road-line { animation-duration: 0.12s; stroke: #fef08a; }
-  .stage.fail .road-line { animation: none; }
+  .stage.rev .road-line, .stage.rev .wind { animation-direction: reverse; }
+  .stage.stop .road-line, .stage.stop .wind, .stage.stop .bounce-wrap { animation-play-state: paused !important; }
+  .stage.stop .wind { display: none; }
   .wind { animation: windMove 0.7s linear infinite; }
   .stage.wry .wind { animation-duration: 0.25s; stroke: #fef08a; }
-  .stage.fail .wind { display: none; }
   .bike-anim { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
   .bounce-wrap { animation: bounce 0.25s ease-in-out infinite; }
-  .stage.fail .bounce-wrap { animation: none; }
   .dio-glow { animation: glow 0.3s infinite; }
+  .rr-drop { animation: dropRR 0.25s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+  .exp-pop { transform-origin: 210px 150px; animation: popExp 0.2s ease-out forwards; }
   .bar { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; gap: 8px; }
   .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; background: #3f3f46; white-space: nowrap; }
   .badge.ok { background: #22c55e; color: #052e16; }
@@ -36,7 +44,7 @@
   .badge.fail { background: #ef4444; color: #fff; }
   .msg { font-size: 13px; flex: 1; }
   button { background: #27272a; color: #fff; border: 1px solid #52525b; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-  .lbl { width: 100%; max-width: 500px; font-size: 12px; color: #a1a1aa; margin: 8px 0 6px; }
+  .lbl { width: 100%; max-width: 500px; font-size: 12px; color: #a1a1aa; margin: 8px 0 6px; display: flex; justify-content: space-between; }
   .grid { width: 100%; max-width: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .slot, .tile { height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; cursor: pointer; }
   .slot { background: #27272a; border: 2px dashed #52525b; }
@@ -46,6 +54,13 @@
   .slot.fail { border-color: #ef4444; background: #450a0a; }
   .tile { background: #3f3f46; border: 2px solid #71717a; box-shadow: 0 4px 0 #18181b; }
   .tile.used { opacity: 0.25; pointer-events: none; }
+  .ed-box { width: 100%; max-width: 500px; margin-top: 18px; background: #27272a; border-radius: 12px; padding: 12px; border: 1px solid #3f3f46; }
+  .ed-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .ed-item { background: #18181b; padding: 8px 10px; border-radius: 8px; border: 1px solid #3f3f46; }
+  .ed-item.open { border-color: #eab308; }
+  .ed-title { font-size: 12px; font-weight: bold; color: #a1a1aa; }
+  .ed-item.open .ed-title { color: #facc15; }
+  .ed-cond { font-size: 10px; color: #71717a; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -55,14 +70,28 @@
 </div>
 <div class="stage" id="st">
   <svg viewBox="0 0 500 240">
-    <g id="bgn"><rect width="500" height="190" fill="#38bdf8"/><circle cx="80" cy="50" r="24" fill="#fff" opacity="0.7"/><circle cx="105" cy="55" r="20" fill="#fff" opacity="0.7"/><ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/></g>
+    <g id="bgn">
+      <rect width="500" height="190" fill="#38bdf8" id="sky"/>
+      <g style="cursor:pointer" onclick="triggerED(6)">
+        <circle cx="80" cy="50" r="24" fill="#fff" opacity="0.75"/>
+        <circle cx="105" cy="55" r="20" fill="#fff" opacity="0.75"/>
+      </g>
+      <ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/>
+    </g>
     <g id="bgw" style="display:none"><rect width="500" height="190" fill="#422006"/><g stroke="#eab308" stroke-width="6" opacity="0.5"><line x1="210" y1="120" x2="0" y2="0"/><line x1="210" y1="120" x2="250" y2="0"/><line x1="210" y1="120" x2="500" y2="0"/><line x1="210" y1="120" x2="500" y2="120"/><line x1="210" y1="120" x2="0" y2="120"/></g></g>
+    <!-- マイホーム（ED9：穏やかな生活） -->
+    <g id="home-obj" style="display:none">
+      <rect x="330" y="95" width="110" height="90" fill="#fef3c7" stroke="#92400e" stroke-width="3"/>
+      <polygon points="320,95 385,50 450,95" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+      <rect x="350" y="135" width="26" height="50" fill="#78350f"/>
+      <rect x="395" y="115" width="28" height="28" fill="#fef08a" stroke="#92400e" stroke-width="2"/>
+    </g>
     <line class="wind" x1="0" y1="45" x2="80" y2="45" stroke="#fff" stroke-width="3" opacity="0.6"/>
     <line class="wind" style="animation-delay:0.3s" x1="0" y1="130" x2="110" y2="130" stroke="#fff" stroke-width="3" opacity="0.6"/>
     <rect y="185" width="500" height="55" fill="#334155"/>
     <line class="road-line" x1="0" y1="212" x2="500" y2="212" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="24 18"/>
     <g class="bounce-wrap">
-      <g id="bk" class="bike-anim" transform="translate(210, 165)" onclick="crash()">
+      <g id="bk" class="bike-anim" transform="translate(210, 165)" onclick="tapBike()">
         <rect x="-55" y="-95" width="120" height="115" fill="transparent"/>
         <circle cx="-35" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
         <circle cx="45" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
@@ -88,13 +117,31 @@
         </g>
       </g>
     </g>
+    <!-- ブロック壁（ED10：貧弱貧弱） -->
+    <g id="blk-obj" style="display:none">
+      <rect x="275" y="70" width="26" height="115" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+      <text x="288" y="132" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff" writing-mode="tb">BLOCK</text>
+    </g>
+    <!-- 低予算爆発エフェクト（ED5 & ED7） -->
+    <g id="exp-obj" class="exp-pop" style="display:none">
+      <polygon id="exp-out" points="210,70 235,110 285,95 255,135 295,165 245,175 255,215 210,185 165,215 175,175 125,165 165,135 135,95 185,110" fill="#ef4444"/>
+      <polygon id="exp-in" points="210,95 228,122 260,112 240,140 268,160 232,166 238,192 210,172 182,192 188,166 152,160 180,140 160,112 192,122" fill="#facc15"/>
+    </g>
+    <!-- ロードローラー本体（ED6） -->
+    <g id="rr-obj" class="rr-drop" style="display:none">
+      <rect x="135" y="95" width="160" height="55" rx="6" fill="#eab308" stroke="#854d0e" stroke-width="4"/>
+      <rect x="150" y="70" width="55" height="30" rx="4" fill="#ca8a04" stroke="#854d0e" stroke-width="3"/>
+      <circle cx="165" cy="162" r="24" fill="#475569" stroke="#1e293b" stroke-width="5"/>
+      <circle cx="270" cy="158" r="28" fill="#64748b" stroke="#1e293b" stroke-width="6"/>
+      <text x="215" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#422006">ROAD ROLLER</text>
+    </g>
     <g id="bb" style="display:none">
-      <rect x="230" y="20" width="240" height="44" rx="22" fill="#fff" stroke="#0284c7" stroke-width="3" id="bx"/>
-      <text x="350" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a" id="bt"></text>
+      <rect x="215" y="16" width="265" height="44" rx="22" fill="#fff" stroke="#0284c7" stroke-width="3" id="bx"/>
+      <text x="347" y="44" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a" id="bt"></text>
     </g>
   </svg>
 </div>
-<div class="bar"><span class="badge" id="bg">待機中</span><span class="msg" id="ms">下の4文字をタップして並べよう！</span><button onclick="rst()">↻ リセット</button></div>
+<div class="bar"><span class="badge" id="bg">待機中</span><span class="msg" id="ms">下の4文字をタップして並べよう！</span><button onclick="tapRst()">↻ リセット</button></div>
 <div class="lbl">並べ替えスロット（タップで戻す）</div>
 <div class="grid" id="sl">
   <div class="slot" id="s0" onclick="rm(0)"></div>
@@ -109,60 +156,144 @@
   <div class="tile" id="t2" onclick="pk(2)"></div>
   <div class="tile" id="t3" onclick="pk(3)"></div>
 </div>
+<div class="ed-box">
+  <div class="lbl" style="margin:0"><span>🏆 エンディング図鑑</span><span id="ed-cnt">発見：0 / 10</span></div>
+  <div class="ed-list" id="ed-list"></div>
+</div>
 <script>
-  let ts=[], ss=[null,null,null,null], locked=false;
+  const EDS=[
+    {id:1,t:'ウィリー成功',c:'「ウィリー」を完成させる'},
+    {id:2,t:'WRY走行',c:'「ウリィー」を完成させる'},
+    {id:3,t:'逆走ウィリー',c:'「ーリィウ」を完成させる'},
+    {id:4,t:'メロスの絶叫',c:'ハズレの並び順で転倒する'},
+    {id:5,t:'接触事故（大爆発）',c:'通常走行中のバイクをタップ'},
+    {id:6,t:'ロードローラーだッ！',c:'空の雲をタップする'},
+    {id:7,t:'バイツァ・ダスト',c:'リセットボタンを5連打する'},
+    {id:8,t:'そして時は動き出す…',c:'待機中に9秒間放置する'},
+    {id:9,t:'穏やかな生活（帰宅）',c:'ウィリー成功のまま30秒放置'},
+    {id:10,t:'貧弱！貧弱ゥ！',c:'WRY走行中のバイクをタップ'}
+  ];
+  let unlocked=JSON.parse(localStorage.getItem('wry_eds')||'[]');
+  let ts=[], ss=[null,null,null,null], curState=0, rstCount=0, rstTimer=null, waitTimer=null;
+
+  function saveED(n){
+    if(n>=1 && !unlocked.includes(n)){
+      unlocked.push(n);
+      localStorage.setItem('wry_eds',JSON.stringify(unlocked));
+    }
+    renderED();
+  }
+  function renderED(){
+    document.getElementById('ed-cnt').textContent='発見：'+unlocked.length+' / 10';
+    document.getElementById('ed-list').innerHTML=EDS.map(e=>{
+      let op=unlocked.includes(e.id);
+      return '<div class="ed-item '+(op?'open':'')+'"><div class="ed-title">ED'+e.id+'：'+(op?e.t:'？？？')+'</div>'+(op?'<div class="ed-cond">条件：'+e.c+'</div>':'')+'</div>';
+    }).join('');
+  }
+  function clearTimers(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null;} }
+
+  function tapRst(){
+    rstCount++;
+    clearTimeout(rstTimer);
+    if(rstCount>=5){
+      rstCount=0;
+      triggerED(7);
+      return;
+    }
+    rstTimer=setTimeout(()=>{rstCount=0;},1200);
+    rst();
+  }
   function rst(){
+    clearTimers();
     let a=['ウ','ィ','リ','ー'];
     do{ a.sort(()=>Math.random()-0.5); }while(a.join('')==='ウィリー');
-    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; locked=false; vis('id'); rnd();
+    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; curState=0;
+    vis(0); rnd();
+    waitTimer=setTimeout(()=>{ if(curState===0) triggerED(8); },9000);
   }
-  function crash(){
-    if(locked)return;
-    locked=true;
+  function tapBike(){
+    if(curState===2) triggerED(10);
+    else if(curState===0||curState===1||curState===3) triggerED(5);
+  }
+  function triggerED(n){
+    if(curState===n)return;
+    clearTimers();
+    curState=n;
     for(let i=0;i<4;i++) ts[i].u=true;
-    vis('cr'); rnd();
+    saveED(n);
+    vis(n); rnd();
   }
   function pk(i){
-    if(locked)return;
+    if(curState!==0)return;
     let e=ss.indexOf(null); if(e<0||ts[i].u)return;
     ts[i].u=true; ss[e]=ts[i]; rnd();
     if(!ss.includes(null)){
+      clearTimers();
       let w=ss.map(x=>x.c).join('');
-      vis(w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fl'); rnd();
+      let n=(w==='ウィリー'?1:w==='ウリィー'?2:w==='ーリィウ'?3:4);
+      curState=n; saveED(n); vis(n); rnd();
+      if(n===1) waitTimer=setTimeout(()=>{ if(curState===1) triggerED(9); },30000);
     }
   }
-  function rm(e){ if(locked||!ss[e])return; ss[e].u=false; ss[e]=null; vis('id'); rnd(); }
+  function rm(e){
+    if(curState!==0||!ss[e])return;
+    ss[e].u=false; ss[e]=null; rnd();
+  }
   function vis(s){
     const $=id=>document.getElementById(id);
-    const isFail=(s==='fl'||s==='cr');
-    $('st').className='stage '+(s==='wry'?'wry':isFail?'fail':'');
-    $('bgn').style.display=s==='wry'?'none':'block';
-    $('bgw').style.display=s==='wry'?'block':'none';
-    $('rn').style.display=isFail?'none':'block';
-    $('rd').style.display=s==='wry'?'block':'none';
-    $('rm').style.display=isFail?'block':'none';
-    $('bb').style.display=s==='id'?'none':'block';
-    $('bd').setAttribute('fill',s==='wry'?'#facc15':'#ef4444');
-    $('bk').setAttribute('transform',s==='ok'?'translate(210,165) rotate(-32)':s==='wry'?'translate(210,165) rotate(-52)':isFail?'translate(230,175) rotate(115)':'translate(210,165)');
-    if(s==='id'){$('bg').className='badge';$('bg').textContent='待機中';$('ms').textContent='下の4文字をタップして並べよう！';}
-    if(s==='ok'){$('bx').setAttribute('stroke','#0284c7');$('bx').setAttribute('fill','#fff');$('bt').textContent='ウィリー成功！';$('bg').className='badge ok';$('bg').textContent='成功';$('ms').textContent='見事なウィリー走行！';}
-    if(s==='wry'){$('bx').setAttribute('stroke','#b45309');$('bx').setAttribute('fill','#fef08a');$('bt').textContent='WRYYYYY――ッ！！';$('bg').className='badge wry';$('bg').textContent='隠しルート';$('ms').textContent='最高に「ハイ！」ってやつだアアアア！！';}
-    if(s==='fl'){$('bx').setAttribute('stroke','#dc2626');$('bx').setAttribute('fill','#fff');$('bt').textContent='ンニィィィィ！！！！';$('bg').className='badge fail';$('bg').textContent='転倒失敗';$('ms').textContent='メロスが絶叫！';}
-    if(s==='cr'){$('bx').setAttribute('stroke','#dc2626');$('bx').setAttribute('fill','#fff');$('bt').textContent='ンニィィィィ！！！！';$('bg').className='badge fail';$('bg').textContent='接触事故';$('ms').textContent='走行中のバイクに触るなァァッ！（メロス激怒）';}
-  }
-  function rnd(){
-    let w=ss.includes(null)?'':ss.map(x=>x.c).join('');
-    let c=locked?'fail':!w?'':w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fail';
-    for(let i=0;i<4;i++){
-      let elS=document.getElementById('s'+i);
-      elS.textContent=ss[i]?ss[i].c:'';
-      elS.className='slot'+(ss[i]?' filled':'')+(c?' '+c:'');
-      let elT=document.getElementById('t'+i);
-      elT.textContent=ts[i].c;
-      elT.className='tile'+(ts[i].u?' used':'');
-    }
-  }
-  rst();
-</script>
-</body>
-</html>
+    $('st').className='stage'+(s===2?' wry':s===3?' rev':(s===4||s===5||s===10)?' fail stop':s===6?' rr stop':s===7?' btd stop':s===8?' zw stop':s===9?' home stop':'');
+    $('sky').setAttribute('fill',s===9?'#fdba74':'#38bdf8');
+    $('bgn').style.display=(s===2)?'none':'block';
+    $('bgw').style.display=(s===2)?'block':'none';
+    $('home-obj').style.display=(s===9)?'block':'none';
+    $('rn').style.display=(s===0||s===1||s===3||s===8||s===9)?'block':'none';
+    $('rd').style.display=(s===2||s===10)?'block':'none';
+    $('rm').style.display=(s===4)?'block':'none';
+    $('rr-obj').style.display=(s===6)?'block':'none';
+    $('blk-obj').style.display=(s===10)?'block':'none';
+    $('exp-obj').style.display=(s===5||s===7)?'block':'none';
+    if(s===7){$('exp-out').setAttribute('fill','#ec4899');$('exp-in').setAttribute('fill','#fef08a');}
+    else{$('exp-out').setAttribute('fill','#ef4444');$('exp-in').setAttribute('fill','#facc15');}
+    $('bb').style.display=(s===0)?'none':'block';
+    $('bd').setAttribute('fill',(s===2||s===10)?'#facc15':'#ef4444');
+    $('bk').setAttribute('transform',
+      s===1?'translate(210,165) rotate(-32)':
+      s===2?'translate(210,165) rotate(-52)':
+      s===3?'translate(290,165) scale(-1,1) rotate(-32)':
+      s===4?'translate(230,175) rotate(115)':
+      s===5?'translate(210,175) rotate(160)':
+      s===6?'translate(215,182) scale(1.2,0.2)':
+      s===7?'translate(210,165) scale(0.1)':
+      s===9?'translate(260,165) rotate(0)':
+      s===10?'translate(185,175) rotate(135)':
+      'translate(210,165)'
+    );
+    const info={
+      0:['badge','待機中','下の4文字をタップして並べよう！','',''],
+      1:['badge ok','ED1 成功','見事なウィリー走行！完璧なバランス！','#0284c7','ウィリー成功！'],
+      2:['badge wry','ED2 隠し','最高に「ハイ！」ってやつだアアアア！！','#b45309','WRYYYYY――ッ！！'],
+      3:['badge ok','ED3 逆走','なぜか後ろ向きでウィリー逆走し始めた！！','#8b5cf6','！？走逆ーリィウ'],
+      4:['badge fail','ED4 転倒','純正のバランスを崩してメロスが絶叫！','#dc2626','ンニィィィィ！！！！'],
+      5:['badge fail','ED5 爆散','走行中のバイクに触ったせいで大爆発！','#dc2626','ドゴォォォォン！！'],
+      6:['badge wry','ED6 圧殺','空の雲からロードローラーが降ってきたッ！','#b45309','ロードローラーだッ！！'],
+      7:['badge fail','ED7 爆破','リセット連打で時間が巻き戻りすぎて爆破！','#be185d','バイツァ・ダスト！！'],
+      8:['badge','ED8 停止','9秒間なにもしなかったので時が止まった…','#475569','そして時は動き出す…'],
+      9:['badge ok','ED9 帰宅','30秒間ウィリーし続けて無事家に到着した！','#d97706','植物のように穏やかな生活'],
+      10:['badge fail','ED10 返討','WRY走行中に触ったらブロックされて弾かれた！','#b45309','貧弱！貧弱ゥ！']
+    }[s];
+    $('bg').className=info[0]; $('bg').textContent=info[1]; $('ms').textContent=info[2];
+   if(s!==0){$('bx').setAttribute('stroke',info[3]);$('bx').setAttribute('fill',s===2||s===6||s===10?'#fef08a':'#fff');$('bt').textContent=info[4];}
+}
+function rnd(){
+let c=curState===0?'':(curState===1||curState===3||curState===9)?'ok':(curState===2||curState===6||curState===10)?'wry':'fail';
+for(let i=0;i<4;i++){
+let elS=document.getElementById('s'+i);
+elS.textContent=ss[i]?ss[i].c:'';
+elS.className='slot'+(ss[i]?' filled':'')+(c?' '+c:'');
+let elT=document.getElementById('t'+i);
+elT.textContent=ts[i].c;
+elT.className='tile'+(ts[i].u?' used':'');
+}
+}
+renderED();
+rst();
