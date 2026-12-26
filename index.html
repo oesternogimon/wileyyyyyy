@@ -157,7 +157,13 @@
   <div class="tile" id="t3" onclick="pk(3)"></div>
 </div>
 <div class="ed-box">
-  <div class="lbl" style="margin:0"><span>🏆 エンディング図鑑</span><span id="ed-cnt">発見：0 / 10</span></div>
+  <div class="lbl" style="margin:0;align-items:center">
+    <span>🏆 エンディング図鑑</span>
+    <span style="display:flex;align-items:center;gap:8px">
+      <span id="ed-cnt">発見：0 / 10</span>
+      <button onclick="resetSave()" style="padding:3px 8px;font-size:11px;border-color:#7f1d1d;color:#fca5a5">🗑️ データ消去</button>
+    </span>
+  </div>
   <div class="ed-list" id="ed-list"></div>
 </div>
 <script>
@@ -176,6 +182,14 @@
   let unlocked=JSON.parse(localStorage.getItem('wry_eds')||'[]');
   let ts=[], ss=[null,null,null,null], curState=0, rstCount=0, rstTimer=null, waitTimer=null;
 
+  function resetSave(){
+    if(confirm('エンディング図鑑のセーブデータをすべて消去しますか？')){
+      unlocked=[];
+      localStorage.removeItem('wry_eds');
+      renderED();
+      rst();
+    }
+  }
   function saveED(n){
     if(n>=1 && !unlocked.includes(n)){
       unlocked.push(n);
@@ -303,3 +317,4 @@
 </script>
 </body>
 </html>
+
