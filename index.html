@@ -6,112 +6,53 @@
 <title>並び替え！バイクアクション</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; padding: 16px; background: #18181b; color: #f4f4f5;
-    font-family: sans-serif; display: flex; flex-direction: column; align-items: center;
-  }
-  .stage {
-    width: 100%; max-width: 500px; height: 240px; border-radius: 16px;
-    overflow: hidden; position: relative; background: #38bdf8;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: background 0.3s;
-  }
+  body { margin: 0; padding: 16px; background: #18181b; color: #f4f4f5; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+  .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
   .stage.wry { background: #713f12; }
   .stage.fail { background: #1e293b; }
   svg { width: 100%; height: 100%; display: block; }
-  .status-bar {
-    width: 100%; max-width: 500px; display: flex; justify-content: space-between;
-    align-items: center; margin: 14px 0 8px; gap: 8px;
-  }
-  .badge {
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold;
-    background: #3f3f46; color: #e4e4e7; white-space: nowrap;
-  }
+  .bar { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; gap: 8px; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; background: #3f3f46; white-space: nowrap; }
   .badge.ok { background: #22c55e; color: #052e16; }
   .badge.wry { background: #eab308; color: #422006; }
   .badge.fail { background: #ef4444; color: #fff; }
   .msg { font-size: 13px; flex: 1; }
-  button.reset {
-    background: #27272a; color: #fff; border: 1px solid #52525b;
-    padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
-  }
-  .label { width: 100%; max-width: 500px; font-size: 12px; color: #a1a1aa; margin: 8px 0 6px; }
-  .grid {
-    width: 100%; max-width: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-  }
-  .slot, .tile {
-    height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-    font-size: 22px; font-weight: bold; cursor: pointer; transition: transform 0.1s, border-color 0.2s;
-  }
+  button { background: #27272a; color: #fff; border: 1px solid #52525b; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+  .lbl { width: 100%; max-width: 500px; font-size: 12px; color: #a1a1aa; margin: 8px 0 6px; }
+  .grid { width: 100%; max-width: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .slot, .tile { height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; }
   .slot { background: #27272a; border: 2px dashed #52525b; }
   .slot.filled { border-style: solid; border-color: #71717a; }
   .slot.ok { border-color: #22c55e; background: #14532d; }
   .slot.wry { border-color: #eab308; background: #422006; }
   .slot.fail { border-color: #ef4444; background: #450a0a; }
   .tile { background: #3f3f46; border: 2px solid #71717a; box-shadow: 0 4px 0 #18181b; }
-  .tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #18181b; }
   .tile.used { opacity: 0.25; pointer-events: none; }
 </style>
 </head>
 <body>
-
-<div class="stage" id="stage">
+<div class="stage" id="st">
   <svg viewBox="0 0 500 240">
-    <!-- 通常背景 -->
-    <g id="bg-normal">
-      <rect width="500" height="190" fill="#38bdf8"/>
-      <circle cx="80" cy="50" r="24" fill="#fff" opacity="0.7"/>
-      <circle cx="105" cy="55" r="20" fill="#fff" opacity="0.7"/>
-      <ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/>
-    </g>
-    <!-- WRY集中線背景 -->
-    <g id="bg-wry" style="display:none">
-      <rect width="500" height="190" fill="#422006"/>
-      <g stroke="#eab308" stroke-width="6" opacity="0.5">
-        <line x1="210" y1="120" x2="0" y2="0"/><line x1="210" y1="120" x2="250" y2="0"/>
-        <line x1="210" y1="120" x2="500" y2="0"/><line x1="210" y1="120" x2="500" y2="120"/>
-        <line x1="210" y1="120" x2="0" y2="120"/><line x1="210" y1="120" x2="100" y2="200"/>
-      </g>
-    </g>
-    <!-- 道路 -->
+    <g id="bgn"><rect width="500" height="190" fill="#38bdf8"/><circle cx="80" cy="50" r="24" fill="#fff" opacity="0.7"/><circle cx="105" cy="55" r="20" fill="#fff" opacity="0.7"/><ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/></g>
+    <g id="bgw" style="display:none"><rect width="500" height="190" fill="#422006"/><g stroke="#eab308" stroke-width="6" opacity="0.5"><line x1="210" y1="120" x2="0" y2="0"/><line x1="210" y1="120" x2="250" y2="0"/><line x1="210" y1="120" x2="500" y2="0"/><line x1="210" y1="120" x2="500" y2="120"/><line x1="210" y1="120" x2="0" y2="120"/></g></g>
     <rect y="185" width="500" height="55" fill="#334155"/>
     <line x1="0" y1="212" x2="500" y2="212" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="24 18"/>
-
-    <!-- バイク＆ライダー本体 -->
-    <g id="bike-group" transform="translate(210, 165)">
-      <!-- 後輪・前輪・ボディ -->
+    <g id="bk" transform="translate(210, 165)">
       <circle cx="-35" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
       <circle cx="45" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
-      <polygon points="-35,0 -10,-25 30,-25 45,0 10,-5" fill="#ef4444" id="bike-body"/>
-
-      <!-- 通常ライダー -->
-      <g id="rider-normal">
-        <line x1="-5" y1="-22" x2="-15" y2="-55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
-        <line x1="-15" y1="-50" x2="18" y2="-35" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="-15" cy="-68" r="12" fill="#fff"/>
-        <rect x="-13" y="-72" width="10" height="6" rx="2" fill="#0f172a"/>
-      </g>
-
-      <!-- 雑コラDIO（下の行ほど手前のレイヤーに表示されます） -->
-      <g id="rider-dio" style="display:none">
-        <!-- 1. 雑コラの白いフチ取り（一番奥） -->
+      <polygon points="-35,0 -10,-25 30,-25 45,0 10,-5" fill="#ef4444" id="bd"/>
+      <g id="rn"><line x1="-5" y1="-22" x2="-15" y2="-55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="-15" y1="-50" x2="18" y2="-35" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/><circle cx="-15" cy="-68" r="12" fill="#fff"/><rect x="-13" y="-72" width="10" height="6" rx="2" fill="#0f172a"/></g>
+      <g id="rd" style="display:none">
         <polygon points="-40,-88 -25,-108 -15,-94 -5,-110 7,-90 16,-65 12,-24 -34,-24" fill="#fff"/>
-        <!-- 2. 金髪（後ろ髪） -->
         <polygon points="-35,-85 -24,-100 -15,-89 -5,-102 4,-86 -28,-72" fill="#facc15"/>
-        <!-- 3. 顔 -->
         <circle cx="-14" cy="-70" r="12" fill="#fde047"/>
         <ellipse cx="-10" cy="-65" rx="6" ry="3.5" fill="#dc2626"/>
-        <!-- 4. 黒いインナー＆黄色のジャケット -->
         <rect x="-26" y="-58" width="24" height="32" rx="4" fill="#18181b"/>
-        <path d="M-28,-58 L-18,-58 L-20,-34 L-28,-34 Z" fill="#facc15"/>
-        <path d="M-10,-58 L0,-58 L0,-34 L-8,-34 Z" fill="#facc15"/>
-        <!-- 5. 緑のパーツ群（一番手前のレイヤー！） -->
+        <path d="M-28,-58 L-18,-58 L-20,-34 L-28,-34 Z M-10,-58 L0,-58 L0,-34 L-8,-34 Z" fill="#facc15"/>
         <line x1="-26" y1="-77" x2="-2" y2="-75" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M-14,-73 C-17,-77 -21,-75 -14,-69 C-7,-75 -11,-77 -14,-73 Z" fill="#22c55e"/>
-        <path d="M-14,-29 C-18,-34 -23,-31 -14,-24 C-5,-31 -10,-34 -14,-29 Z" fill="#22c55e"/>
+        <path d="M-14,-73 C-17,-77 -21,-75 -14,-69 C-7,-75 -11,-77 -14,-73 Z M-14,-29 C-18,-34 -23,-31 -14,-24 C-5,-31 -10,-34 -14,-29 Z" fill="#22c55e"/>
       </g>
-
-      <!-- 転倒メロス -->
-      <g id="rider-melos" style="display:none" transform="translate(-55, -10) rotate(-25)">
+      <g id="rm" style="display:none" transform="translate(-55, -10) rotate(-25)">
         <polygon points="-15,0 15,0 10,-30 -10,-30" fill="#fff"/>
         <line x1="-10" y1="-25" x2="12" y2="-5" stroke="#dc2626" stroke-width="5"/>
         <circle cx="0" cy="-42" r="11" fill="#fed7aa"/>
@@ -120,139 +61,54 @@
         <line x1="10" y1="-25" x2="24" y2="-40" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
       </g>
     </g>
-
-    <!-- 吹き出し -->
-    <g id="bubble" style="display:none">
-      <rect x="230" y="20" width="240" height="44" rx="22" fill="#fff" stroke="#0284c7" stroke-width="3" id="bubble-box"/>
-      <text x="350" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a" id="bubble-text"></text>
+    <g id="bb" style="display:none">
+      <rect x="230" y="20" width="240" height="44" rx="22" fill="#fff" stroke="#0284c7" stroke-width="3" id="bx"/>
+      <text x="350" y="48" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a" id="bt"></text>
     </g>
   </svg>
 </div>
-
-<div class="status-bar">
-  <span class="badge" id="badge">待機中</span>
-  <span class="msg" id="msg">下の4文字をタップして並べよう！</span>
-  <button class="reset" onclick="resetGame()">↻ リセット</button>
-</div>
-
-<div class="label">並べ替えスロット（タップで戻す）</div>
-<div class="grid" id="slots"></div>
-
-<div class="label">文字パネル（タップして上の枠へ）</div>
-<div class="grid" id="tiles"></div>
-
+<div class="bar"><span class="badge" id="bg">待機中</span><span class="msg" id="ms">下の4文字をタップして並べよう！</span><button onclick="rst()">↻ リセット</button></div>
+<div class="lbl">並べ替えスロット（タップで戻す）</div><div class="grid" id="sl"></div>
+<div class="lbl">文字パネル（タップして上の枠へ）</div><div class="grid" id="tl"></div>
 <script>
-  const baseChars = ['ウ', 'ィ', 'リ', 'ー'];
-  let tiles = [];
-  let slots = [null, null, null, null];
-
-  function shuffle(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
+  let ts=[], ss=[null,null,null,null];
+  function rst(){
+    let a=['ウ','ィ','リ','ー'];
+    do{ a.sort(()=>Math.random()-0.5); }while(a.join('')==='ウィリー');
+    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; vis('id'); rnd();
+  }
+  function pk(i){
+    let e=ss.indexOf(null); if(e<0||ts[i].u)return;
+    ts[i].u=true; ss[e]=ts[i]; rnd();
+    if(!ss.includes(null)){
+      let w=ss.map(x=>x.c).join('');
+      vis(w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fl'); rnd();
     }
-    return a.join('') === 'ウィリー' ? shuffle(arr) : a;
   }
-
-  function resetGame() {
-    tiles = shuffle(baseChars).map((ch, idx) => ({ id: idx, ch, used: false }));
-    slots = [null, null, null, null];
-    updateVisual('idle');
-    render();
+  function rm(e){ if(!ss[e])return; ss[e].u=false; ss[e]=null; vis('id'); rnd(); }
+  function vis(s){
+    const $=id=>document.getElementById(id);
+    $('st').className='stage '+(s==='wry'?'wry':s==='fl'?'fail':'');
+    $('bgn').style.display=s==='wry'?'none':'block';
+    $('bgw').style.display=s==='wry'?'block':'none';
+    $('rn').style.display=s==='fl'?'none':'block';
+    $('rd').style.display=s==='wry'?'block':'none';
+    $('rm').style.display=s==='fl'?'block':'none';
+    $('bb').style.display=s==='id'?'none':'block';
+    $('bd').setAttribute('fill',s==='wry'?'#facc15':'#ef4444');
+    $('bk').setAttribute('transform',s==='ok'?'translate(210,165) rotate(-32)':s==='wry'?'translate(210,165) rotate(-52)':s==='fl'?'translate(230,175) rotate(115)':'translate(210,165)');
+    if(s==='id'){$('bg').className='badge';$('bg').textContent='待機中';$('ms').textContent='下の4文字をタップして並べよう！';}
+    if(s==='ok'){$('bx').setAttribute('stroke','#0284c7');$('bx').setAttribute('fill','#fff');$('bt').textContent='ウィリー成功！';$('bg').className='badge ok';$('bg').textContent='成功';$('ms').textContent='見事なウィリー走行！';}
+    if(s==='wry'){$('bx').setAttribute('stroke','#b45309');$('bx').setAttribute('fill','#fef08a');$('bt').textContent='WRYYYYY――ッ！！';$('bg').className='badge wry';$('bg').textContent='隠しルート';$('ms').textContent='最高に「ハイ！」ってやつだアアアア！！';}
+    if(s==='fl'){$('bx').setAttribute('stroke','#dc2626');$('bx').setAttribute('fill','#fff');$('bt').textContent='ンニィィィィ！！！！';$('bg').className='badge fail';$('bg').textContent='転倒失敗';$('ms').textContent='メロスが絶叫！';}
   }
-
-  function pickTile(id) {
-    const emptyIdx = slots.findIndex(s => s === null);
-    if (emptyIdx === -1) return;
-    const t = tiles.find(x => x.id === id);
-    if (!t || t.used) return;
-    t.used = true;
-    slots[emptyIdx] = t;
-    render();
-    checkResult();
+  function rnd(){
+    let w=ss.includes(null)?'':ss.map(x=>x.c).join('');
+    let c=!w?'':w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fail';
+    document.getElementById('sl').innerHTML=ss.map((s,i)=>`<div class="slot ${s?'filled':''} ${c}" onclick="rm(${i})">${s?s.c:''}</div>`).join('');
+    document.getElementById('tl').innerHTML=ts.map(t=>`<div class="tile ${t.u?'used':''}" onclick="pk(${t.i})">${t.c}</div>`).join('');
   }
-
-  function removeSlot(idx) {
-    if (!slots[idx]) return;
-    slots[idx].used = false;
-    slots[idx] = null;
-    updateVisual('idle');
-    render();
-  }
-
-  function checkResult() {
-    if (slots.includes(null)) return;
-    const word = slots.map(s => s.ch).join('');
-    if (word === 'ウィリー') updateVisual('ok');
-    else if (word === 'ウリィー') updateVisual('wry');
-    else updateVisual('fail');
-    render();
-  }
-
-  function updateVisual(state) {
-    const stage = document.getElementById('stage');
-    const bgNormal = document.getElementById('bg-normal');
-    const bgWry = document.getElementById('bg-wry');
-    const bike = document.getElementById('bike-group');
-    const body = document.getElementById('bike-body');
-    const rNorm = document.getElementById('rider-normal');
-    const rDio = document.getElementById('rider-dio');
-    const rMelos = document.getElementById('rider-melos');
-    const bubble = document.getElementById('bubble');
-    const bBox = document.getElementById('bubble-box');
-    const bText = document.getElementById('bubble-text');
-    const badge = document.getElementById('badge');
-    const msg = document.getElementById('msg');
-
-    stage.className = 'stage';
-    bgNormal.style.display = 'block';
-    bgWry.style.display = 'none';
-    rNorm.style.display = 'block';
-    rDio.style.display = 'none';
-    rMelos.style.display = 'none';
-    bubble.style.display = 'none';
-    body.setAttribute('fill', '#ef4444');
-    bike.setAttribute('transform', 'translate(210, 165) rotate(0)');
-
-    if (state === 'idle') {
-      badge.className = 'badge'; badge.textContent = '待機中';
-      msg.textContent = '下の4文字をタップして並べよう！';
-    } else if (state === 'ok') {
-      bike.setAttribute('transform', 'translate(210, 165) rotate(-32)');
-      bubble.style.display = 'block';
-      bBox.setAttribute('stroke', '#0284c7'); bBox.setAttribute('fill', '#fff');
-      bText.textContent = 'ウィリー成功！';
-      badge.className = 'badge ok'; badge.textContent = '成功';
-      msg.textContent = '見事なウィリー走行！完璧なバランス！';
-    } else if (state === 'wry') {
-      stage.className = 'stage wry';
-      bgNormal.style.display = 'none'; bgWry.style.display = 'block';
-      rDio.style.display = 'block';
-      body.setAttribute('fill', '#facc15');
-      bike.setAttribute('transform', 'translate(210, 165) rotate(-52)');
-      bubble.style.display = 'block';
-      bBox.setAttribute('stroke', '#b45309'); bBox.setAttribute('fill', '#fef08a');
-      bText.textContent = 'WRYYYYY――ッ！！';
-badge.className = 'badge wry'; badge.textContent = '隠しルート';
-msg.textContent = '最高に「ハイ！」ってやつだアアアア！！';
-} else if (state === 'fail') {
-stage.className = 'stage fail';
-rNorm.style.display = 'none'; rMelos.style.display = 'block';
-bike.setAttribute('transform', 'translate(230, 175) rotate(115)');
-bubble.style.display = 'block';
-bBox.setAttribute('stroke', '#dc2626'); bBox.setAttribute('fill', '#fff');
-bText.textContent = 'ンニィィィィ！！！！';
-badge.className = 'badge fail'; badge.textContent = '転倒失敗';
-msg.textContent = '純正のバランスを崩してメロスが絶叫！';
-}
-}
-function render() {
-const slotWrap = document.getElementById('slots');
-const tileWrap = document.getElementById('tiles');
-const word = slots.includes(null) ? '' : slots.map(s => s.ch).join('');
-const stateClass = !word ? '' : word === 'ウィリー' ? 'ok' : word === 'ウリィー' ? 'wry' : 'fail';
-slotWrap.innerHTML = slots.map((s, i) => <div class="slot ${s ? 'filled' : ''} ${stateClass}" onclick="removeSlot(${i})">${s ? s.ch : ''}</div>).join('');
-tileWrap.innerHTML = tiles.map(t => <div class="tile ${t.used ? 'used' : ''}" onclick="pickTile(${t.id})">${t.ch}</div>).join('');
-}
-resetGame();
+  rst();
+</script>
+</body>
+</html>
