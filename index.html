@@ -7,29 +7,28 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body { margin: 0; padding: 16px; background: #18181b; color: #f4f4f5; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
+  .header { width: 100%; max-width: 500px; text-align: center; margin-bottom: 12px; }
+  .header h1 { margin: 0 0 6px; font-size: 20px; color: #facc15; letter-spacing: 0.05em; }
+  .header p { margin: 0; font-size: 13px; color: #e4e4e7; background: #27272a; padding: 8px 12px; border-radius: 10px; border: 1px solid #3f3f46; }
   .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: background 0.3s; }
   .stage.wry { background: #713f12; animation: shake 0.12s infinite; }
   .stage.fail { background: #1e293b; }
   svg { width: 100%; height: 100%; display: block; }
-  
-  /* アニメーション定義 */
   @keyframes roadMove { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 84; } }
   @keyframes windMove { from { transform: translateX(520px); } to { transform: translateX(-150px); } }
   @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 75% { transform: translate(3px,-2px); } }
   @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   @keyframes glow { 0%,100% { filter: drop-shadow(0 0 6px #fef08a); } 50% { filter: drop-shadow(0 0 18px #facc15); } }
-
   .road-line { animation: roadMove 0.4s linear infinite; }
   .stage.wry .road-line { animation-duration: 0.12s; stroke: #fef08a; }
   .stage.fail .road-line { animation: none; }
   .wind { animation: windMove 0.7s linear infinite; }
   .stage.wry .wind { animation-duration: 0.25s; stroke: #fef08a; }
   .stage.fail .wind { display: none; }
-  .bike-anim { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .bike-anim { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
   .bounce-wrap { animation: bounce 0.25s ease-in-out infinite; }
   .stage.fail .bounce-wrap { animation: none; }
   .dio-glow { animation: glow 0.3s infinite; }
-
   .bar { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; gap: 8px; }
   .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; background: #3f3f46; white-space: nowrap; }
   .badge.ok { background: #22c55e; color: #052e16; }
@@ -50,19 +49,21 @@
 </style>
 </head>
 <body>
+<div class="header">
+  <h1>🏍️ 並び替え！バイクアクション</h1>
+  <p>下の4文字を正しく並び替えて<br><strong>「ウィリー」</strong>を完成させ、ウィリー走行を成功させよう！</p>
+</div>
 <div class="stage" id="st">
   <svg viewBox="0 0 500 240">
     <g id="bgn"><rect width="500" height="190" fill="#38bdf8"/><circle cx="80" cy="50" r="24" fill="#fff" opacity="0.7"/><circle cx="105" cy="55" r="20" fill="#fff" opacity="0.7"/><ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/></g>
     <g id="bgw" style="display:none"><rect width="500" height="190" fill="#422006"/><g stroke="#eab308" stroke-width="6" opacity="0.5"><line x1="210" y1="120" x2="0" y2="0"/><line x1="210" y1="120" x2="250" y2="0"/><line x1="210" y1="120" x2="500" y2="0"/><line x1="210" y1="120" x2="500" y2="120"/><line x1="210" y1="120" x2="0" y2="120"/></g></g>
-    <!-- スピード線 -->
     <line class="wind" x1="0" y1="45" x2="80" y2="45" stroke="#fff" stroke-width="3" opacity="0.6"/>
     <line class="wind" style="animation-delay:0.3s" x1="0" y1="130" x2="110" y2="130" stroke="#fff" stroke-width="3" opacity="0.6"/>
-    <!-- 道路 -->
     <rect y="185" width="500" height="55" fill="#334155"/>
     <line class="road-line" x1="0" y1="212" x2="500" y2="212" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="24 18"/>
-    <!-- バイク＆ライダー -->
     <g class="bounce-wrap">
-      <g id="bk" class="bike-anim" transform="translate(210, 165)">
+      <g id="bk" class="bike-anim" transform="translate(210, 165)" onclick="crash()">
+        <rect x="-55" y="-95" width="120" height="115" fill="transparent"/>
         <circle cx="-35" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
         <circle cx="45" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
         <polygon points="-35,0 -10,-25 30,-25 45,0 10,-5" fill="#ef4444" id="bd"/>
@@ -94,16 +95,35 @@
   </svg>
 </div>
 <div class="bar"><span class="badge" id="bg">待機中</span><span class="msg" id="ms">下の4文字をタップして並べよう！</span><button onclick="rst()">↻ リセット</button></div>
-<div class="lbl">並べ替えスロット（タップで戻す）</div><div class="grid" id="sl"></div>
-<div class="lbl">文字パネル（タップして上の枠へ）</div><div class="grid" id="tl"></div>
+<div class="lbl">並べ替えスロット（タップで戻す）</div>
+<div class="grid" id="sl">
+  <div class="slot" id="s0" onclick="rm(0)"></div>
+  <div class="slot" id="s1" onclick="rm(1)"></div>
+  <div class="slot" id="s2" onclick="rm(2)"></div>
+  <div class="slot" id="s3" onclick="rm(3)"></div>
+</div>
+<div class="lbl">文字パネル（タップして上の枠へ）</div>
+<div class="grid" id="tl">
+  <div class="tile" id="t0" onclick="pk(0)"></div>
+  <div class="tile" id="t1" onclick="pk(1)"></div>
+  <div class="tile" id="t2" onclick="pk(2)"></div>
+  <div class="tile" id="t3" onclick="pk(3)"></div>
+</div>
 <script>
-  let ts=[], ss=[null,null,null,null];
+  let ts=[], ss=[null,null,null,null], locked=false;
   function rst(){
     let a=['ウ','ィ','リ','ー'];
     do{ a.sort(()=>Math.random()-0.5); }while(a.join('')==='ウィリー');
-    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; vis('id'); rnd();
+    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; locked=false; vis('id'); rnd();
+  }
+  function crash(){
+    if(locked)return;
+    locked=true;
+    for(let i=0;i<4;i++) ts[i].u=true;
+    vis('cr'); rnd();
   }
   function pk(i){
+    if(locked)return;
     let e=ss.indexOf(null); if(e<0||ts[i].u)return;
     ts[i].u=true; ss[e]=ts[i]; rnd();
     if(!ss.includes(null)){
@@ -111,28 +131,36 @@
       vis(w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fl'); rnd();
     }
   }
-  function rm(e){ if(!ss[e])return; ss[e].u=false; ss[e]=null; vis('id'); rnd(); }
+  function rm(e){ if(locked||!ss[e])return; ss[e].u=false; ss[e]=null; vis('id'); rnd(); }
   function vis(s){
     const $=id=>document.getElementById(id);
-    $('st').className='stage '+(s==='wry'?'wry':s==='fl'?'fail':'');
+    const isFail=(s==='fl'||s==='cr');
+    $('st').className='stage '+(s==='wry'?'wry':isFail?'fail':'');
     $('bgn').style.display=s==='wry'?'none':'block';
     $('bgw').style.display=s==='wry'?'block':'none';
-    $('rn').style.display=s==='fl'?'none':'block';
+    $('rn').style.display=isFail?'none':'block';
     $('rd').style.display=s==='wry'?'block':'none';
-    $('rm').style.display=s==='fl'?'block':'none';
+    $('rm').style.display=isFail?'block':'none';
     $('bb').style.display=s==='id'?'none':'block';
     $('bd').setAttribute('fill',s==='wry'?'#facc15':'#ef4444');
-    $('bk').setAttribute('transform',s==='ok'?'translate(210,165) rotate(-32)':s==='wry'?'translate(210,165) rotate(-52)':s==='fl'?'translate(230,175) rotate(115)':'translate(210,165)');
+    $('bk').setAttribute('transform',s==='ok'?'translate(210,165) rotate(-32)':s==='wry'?'translate(210,165) rotate(-52)':isFail?'translate(230,175) rotate(115)':'translate(210,165)');
     if(s==='id'){$('bg').className='badge';$('bg').textContent='待機中';$('ms').textContent='下の4文字をタップして並べよう！';}
     if(s==='ok'){$('bx').setAttribute('stroke','#0284c7');$('bx').setAttribute('fill','#fff');$('bt').textContent='ウィリー成功！';$('bg').className='badge ok';$('bg').textContent='成功';$('ms').textContent='見事なウィリー走行！';}
     if(s==='wry'){$('bx').setAttribute('stroke','#b45309');$('bx').setAttribute('fill','#fef08a');$('bt').textContent='WRYYYYY――ッ！！';$('bg').className='badge wry';$('bg').textContent='隠しルート';$('ms').textContent='最高に「ハイ！」ってやつだアアアア！！';}
     if(s==='fl'){$('bx').setAttribute('stroke','#dc2626');$('bx').setAttribute('fill','#fff');$('bt').textContent='ンニィィィィ！！！！';$('bg').className='badge fail';$('bg').textContent='転倒失敗';$('ms').textContent='メロスが絶叫！';}
+    if(s==='cr'){$('bx').setAttribute('stroke','#dc2626');$('bx').setAttribute('fill','#fff');$('bt').textContent='ンニィィィィ！！！！';$('bg').className='badge fail';$('bg').textContent='接触事故';$('ms').textContent='走行中のバイクに触るなァァッ！（メロス激怒）';}
   }
   function rnd(){
     let w=ss.includes(null)?'':ss.map(x=>x.c).join('');
-    let c=!w?'':w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fail';
-    document.getElementById('sl').innerHTML=ss.map((s,i)=>`<div class="slot ${s?'filled':''} ${c}" onclick="rm(${i})">${s?s.c:''}</div>`).join('');
-    document.getElementById('tl').innerHTML=ts.map(t=>`<div class="tile ${t.u?'used':''}" onclick="pk(${t.i})">${t.c}</div>`).join('');
+    let c=locked?'fail':!w?'':w==='ウィリー'?'ok':w==='ウリィー'?'wry':'fail';
+    for(let i=0;i<4;i++){
+      let elS=document.getElementById('s'+i);
+      elS.textContent=ss[i]?ss[i].c:'';
+      elS.className='slot'+(ss[i]?' filled':'')+(c?' '+c:'');
+      let elT=document.getElementById('t'+i);
+      elT.textContent=ts[i].c;
+      elT.className='tile'+(ts[i].u?' used':'');
+    }
   }
   rst();
 </script>
