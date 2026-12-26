@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>🏍️並び替え！バイクアクション</title>
+<title>並び替え！バイクアクション</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body { margin: 0; padding: 16px; background: #18181b; color: #f4f4f5; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
@@ -242,6 +242,85 @@
   function vis(s){
     const $=id=>document.getElementById(id);
     $('st').className='stage'+(s===2?' wry':s===3?' rev':(s===4||s===5||s===10)?' fail stop':s===6?' rr stop':s===7?' btd stop':s===8?' zw stop':s===9?' home stop':'');
+<script>
+  const EDS=[
+    {id:1,t:'ウィリー成功',c:'「ウィリー」を完成させる'},
+    {id:2,t:'WRY走行',c:'「ウリィー」を完成させる'},
+    {id:3,t:'逆走ウィリー',c:'「ーリィウ」を完成させる'},
+    {id:4,t:'メロスの絶叫',c:'ハズレの並び順で転倒する'},
+    {id:5,t:'接触事故（大爆発）',c:'通常走行中のバイクをタップ'},
+    {id:6,t:'ロードローラーだッ！',c:'空の雲をタップする'},
+    {id:7,t:'バイツァ・ダスト',c:'リセットボタンを5連打する'},
+    {id:8,t:'そして時は動き出す…',c:'待機中に9秒間放置する'},
+    {id:9,t:'穏やかな生活（帰宅）',c:'ウィリー成功のまま30秒放置'},
+    {id:10,t:'貧弱！貧弱ゥ！',c:'WRY走行中のバイクをタップ'}
+  ];
+  let unlocked=JSON.parse(localStorage.getItem('wry_eds')||'[]');
+  let ts=[], ss=[null,null,null,null], curState=0, rstCount=0, rstTimer=null, waitTimer=null;
+
+  function saveED(n){
+    if(n>=1 && !unlocked.includes(n)){
+      unlocked.push(n);
+      localStorage.setItem('wry_eds',JSON.stringify(unlocked));
+    }
+    renderED();
+  }
+  function renderED(){
+    document.getElementById('ed-cnt').textContent='発見：'+unlocked.length+' / 10';
+    let html='';
+    for(let i=0;i<EDS.length;i++){
+      let e=EDS.item(i);
+      let op=unlocked.includes(e.id);
+      html+='<div class="ed-item '+(op?'open':'')+'"><div class="ed-title">ED'+e.id+'：'+(op?e.t:'？？？')+'</div>'+(op?'<div class="ed-cond">条件：'+e.c+'</div>':'')+'</div>';
+    }
+    document.getElementById('ed-list').innerHTML=html;
+  }
+  function clearTimers(){ if(waitTimer){clearTimeout(waitTimer);waitTimer=null;} }
+
+  function tapRst(){
+    rstCount++;
+    clearTimeout(rstTimer);
+    if(rstCount>=5){ rstCount=0; triggerED(7); return; }
+    rstTimer=setTimeout(()=>{rstCount=0;},1200);
+    rst();
+  }
+  function rst(){
+    clearTimers();
+    let a=['ウ','ィ','リ','ー'];
+    do{ a.sort(()=>Math.random()-0.5); }while(a.join('')==='ウィリー');
+    ts=a.map((c,i)=>({i,c,u:false})); ss=[null,null,null,null]; curState=0;
+    vis(0); rnd();
+    waitTimer=setTimeout(()=>{ if(curState===0) triggerED(8); },9000);
+  }
+  function tapBike(){
+    if(curState===2) triggerED(10);
+    else if(curState===0||curState===1||curState===3) triggerED(5);
+  }
+  function triggerED(n){
+    if(curState===n)return;
+    clearTimers(); curState=n;
+    for(let i=0;i<4;i++) ts.item(i).u=true;
+    saveED(n); vis(n); rnd();
+  }
+  function pk(i){
+    if(curState!==0)return;
+    let e=ss.indexOf(null); if(e<0||ts.item(i).u)return;
+    ts.item(i).u=true; ss.splice(e,1,ts.item(i)); rnd();
+    if(!ss.includes(null)){
+      clearTimers();
+      let w=ss.map(x=>x.c).join('');
+      let n=(w==='ウィリー'?1:w==='ウリィー'?2:w==='ーリィウ'?3:4);
+      curState=n; saveED(n); vis(n); rnd();
+      if(n===1) waitTimer=setTimeout(()=>{ if(curState===1) triggerED(9); },30000);
+    }
+  }
+  function rm(e){
+    if(curState!==0||!ss.item(e))return;
+    ss.item(e).u=false; ss.splice(e,1,null); rnd();
+  }
+  function vis(s){
+    const $=id=>document.getElementById(id);
+    $('st').className='stage'+(s===2?' wry':s===3?' rev':(s===4||s===5||s===10)?' fail stop':s===6?' rr stop':s===7?' btd stop':s===8?' zw stop':s===9?' home stop':'');
     $('sky').setAttribute('fill',s===9?'#fdba74':'#38bdf8');
     $('bgn').style.display=(s===2)?'none':'block';
     $('bgw').style.display=(s===2)?'block':'none';
@@ -269,31 +348,36 @@
       'translate(210,165)'
     );
     const info={
-      0:['badge','待機中','下の4文字をタップして並べよう！','',''],
-      1:['badge ok','ED1 成功','見事なウィリー走行！完璧なバランス！','#0284c7','ウィリー成功！'],
-      2:['badge wry','ED2 隠し','最高に「ハイ！」ってやつだアアアア！！','#b45309','WRYYYYY――ッ！！'],
-      3:['badge ok','ED3 逆走','なぜか後ろ向きでウィリー逆走し始めた！！','#8b5cf6','！？走逆ーリィウ'],
-      4:['badge fail','ED4 転倒','純正のバランスを崩してメロスが絶叫！','#dc2626','ンニィィィィ！！！！'],
-      5:['badge fail','ED5 爆散','走行中のバイクに触ったせいで大爆発！','#dc2626','ドゴォォォォン！！'],
-      6:['badge wry','ED6 圧殺','空の雲からロードローラーが降ってきたッ！','#b45309','ロードローラーだッ！！'],
-      7:['badge fail','ED7 爆破','リセット連打で時間が巻き戻りすぎて爆破！','#be185d','バイツァ・ダスト！！'],
-      8:['badge','ED8 停止','9秒間なにもしなかったので時が止まった…','#475569','そして時は動き出す…'],
-      9:['badge ok','ED9 帰宅','30秒間ウィリーし続けて無事家に到着した！','#d97706','植物のように穏やかな生活'],
-      10:['badge fail','ED10 返討','WRY走行中に触ったらブロックされて弾かれた！','#b45309','貧弱！貧弱ゥ！']
-    }[s];
-    $('bg').className=info[0]; $('bg').textContent=info[1]; $('ms').textContent=info[2];
-   if(s!==0){$('bx').setAttribute('stroke',info[3]);$('bx').setAttribute('fill',s===2||s===6||s===10?'#fef08a':'#fff');$('bt').textContent=info[4];}
-}
-function rnd(){
-let c=curState===0?'':(curState===1||curState===3||curState===9)?'ok':(curState===2||curState===6||curState===10)?'wry':'fail';
-for(let i=0;i<4;i++){
-let elS=document.getElementById('s'+i);
-elS.textContent=ss[i]?ss[i].c:'';
-elS.className='slot'+(ss[i]?' filled':'')+(c?' '+c:'');
-let elT=document.getElementById('t'+i);
-elT.textContent=ts[i].c;
-elT.className='tile'+(ts[i].u?' used':'');
-}
-}
-renderED();
-rst();
+      0:{c:'badge',g:'待機中',m:'下の4文字をタップして並べよう！',k:'',t:''},
+      1:{c:'badge ok',g:'ED1 成功',m:'見事なウィリー走行！完璧なバランス！',k:'#0284c7',t:'ウィリー成功！'},
+      2:{c:'badge wry',g:'ED2 隠し',m:'最高に「ハイ！」ってやつだアアアア！！',k:'#b45309',t:'WRYYYYY――ッ！！'},
+      3:{c:'badge ok',g:'ED3 逆走',m:'なぜか後ろ向きでウィリー逆走し始めた！！',k:'#8b5cf6',t:'！？走逆ーリィウ'},
+      4:{c:'badge fail',g:'ED4 転倒',m:'純正のバランスを崩してメロスが絶叫！',k:'#dc2626',t:'ンニィィィィ！！！！'},
+      5:{c:'badge fail',g:'ED5 爆散',m:'走行中のバイクに触ったせいで大爆発！',k:'#dc2626',t:'ドゴォォォォン！！'},
+      6:{c:'badge wry',g:'ED6 圧殺',m:'空の雲からロードローラーが降ってきたッ！',k:'#b45309',t:'ロードローラーだッ！！'},
+      7:{c:'badge fail',g:'ED7 爆破',m:'リセット連打で時間が巻き戻りすぎて爆破！',k:'#be185d',t:'バイツァ・ダスト！！'},
+      8:{c:'badge',g:'ED8 停止',m:'9秒間なにもしなかったので時が止まった…',k:'#475569',t:'そして時は動き出す…'},
+      9:{c:'badge ok',g:'ED9 帰宅',m:'30秒間ウィリーし続けて無事家に到着した！',k:'#d97706',t:'植物のように穏やかな生活'},
+      10:{c:'badge fail',g:'ED10 返討',m:'WRY走行中に触ったらブロックされて弾かれた！',k:'#b45309',t:'貧弱！貧弱ゥ！'}
+    };
+    let d=info[s];
+    $('bg').className=d.c; $('bg').textContent=d.g; $('ms').textContent=d.m;
+    if(s!==0){$('bx').setAttribute('stroke',d.k);$('bx').setAttribute('fill',s===2||s===6||s===10?'#fef08a':'#fff');$('bt').textContent=d.t;}
+  }
+  function rnd(){
+    let c=curState===0?'':(curState===1||curState===3||curState===9)?'ok':(curState===2||curState===6||curState===10)?'wry':'fail';
+    for(let i=0;i<4;i++){
+      let elS=document.getElementById('s'+i);
+      elS.textContent=ss.item(i)?ss.item(i).c:'';
+      elS.className='slot'+(ss.item(i)?' filled':'')+(c?' '+c:'');
+      let elT=document.getElementById('t'+i);
+      elT.textContent=ts.item(i).c;
+      elT.className='tile'+(ts.item(i).u?' used':'');
+    }
+  }
+  Array.prototype.item=function(i){return this[i];};
+  renderED();
+  rst();
+</script>
+</body>
+</html>
