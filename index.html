@@ -7,20 +7,39 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body { margin: 0; padding: 16px; background: #18181b; color: #f4f4f5; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
-  .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
-  .stage.wry { background: #713f12; }
+  .stage { width: 100%; max-width: 500px; height: 240px; border-radius: 16px; overflow: hidden; background: #38bdf8; box-shadow: 0 8px 20px rgba(0,0,0,0.4); transition: background 0.3s; }
+  .stage.wry { background: #713f12; animation: shake 0.12s infinite; }
   .stage.fail { background: #1e293b; }
   svg { width: 100%; height: 100%; display: block; }
+  
+  /* アニメーション定義 */
+  @keyframes roadMove { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 84; } }
+  @keyframes windMove { from { transform: translateX(520px); } to { transform: translateX(-150px); } }
+  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-3px,2px); } 75% { transform: translate(3px,-2px); } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes glow { 0%,100% { filter: drop-shadow(0 0 6px #fef08a); } 50% { filter: drop-shadow(0 0 18px #facc15); } }
+
+  .road-line { animation: roadMove 0.4s linear infinite; }
+  .stage.wry .road-line { animation-duration: 0.12s; stroke: #fef08a; }
+  .stage.fail .road-line { animation: none; }
+  .wind { animation: windMove 0.7s linear infinite; }
+  .stage.wry .wind { animation-duration: 0.25s; stroke: #fef08a; }
+  .stage.fail .wind { display: none; }
+  .bike-anim { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .bounce-wrap { animation: bounce 0.25s ease-in-out infinite; }
+  .stage.fail .bounce-wrap { animation: none; }
+  .dio-glow { animation: glow 0.3s infinite; }
+
   .bar { width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; gap: 8px; }
   .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; background: #3f3f46; white-space: nowrap; }
   .badge.ok { background: #22c55e; color: #052e16; }
   .badge.wry { background: #eab308; color: #422006; }
   .badge.fail { background: #ef4444; color: #fff; }
   .msg { font-size: 13px; flex: 1; }
-  button { background: #27272a; color: #fff; border: 1px solid #52525b; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+  button { background: #27272a; color: #fff; border: 1px solid #52525b; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
   .lbl { width: 100%; max-width: 500px; font-size: 12px; color: #a1a1aa; margin: 8px 0 6px; }
   .grid { width: 100%; max-width: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .slot, .tile { height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; }
+  .slot, .tile { height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; cursor: pointer; }
   .slot { background: #27272a; border: 2px dashed #52525b; }
   .slot.filled { border-style: solid; border-color: #71717a; }
   .slot.ok { border-color: #22c55e; background: #14532d; }
@@ -35,30 +54,37 @@
   <svg viewBox="0 0 500 240">
     <g id="bgn"><rect width="500" height="190" fill="#38bdf8"/><circle cx="80" cy="50" r="24" fill="#fff" opacity="0.7"/><circle cx="105" cy="55" r="20" fill="#fff" opacity="0.7"/><ellipse cx="140" cy="190" rx="180" ry="20" fill="#4ade80"/></g>
     <g id="bgw" style="display:none"><rect width="500" height="190" fill="#422006"/><g stroke="#eab308" stroke-width="6" opacity="0.5"><line x1="210" y1="120" x2="0" y2="0"/><line x1="210" y1="120" x2="250" y2="0"/><line x1="210" y1="120" x2="500" y2="0"/><line x1="210" y1="120" x2="500" y2="120"/><line x1="210" y1="120" x2="0" y2="120"/></g></g>
+    <!-- スピード線 -->
+    <line class="wind" x1="0" y1="45" x2="80" y2="45" stroke="#fff" stroke-width="3" opacity="0.6"/>
+    <line class="wind" style="animation-delay:0.3s" x1="0" y1="130" x2="110" y2="130" stroke="#fff" stroke-width="3" opacity="0.6"/>
+    <!-- 道路 -->
     <rect y="185" width="500" height="55" fill="#334155"/>
-    <line x1="0" y1="212" x2="500" y2="212" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="24 18"/>
-    <g id="bk" transform="translate(210, 165)">
-      <circle cx="-35" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
-      <circle cx="45" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
-      <polygon points="-35,0 -10,-25 30,-25 45,0 10,-5" fill="#ef4444" id="bd"/>
-      <g id="rn"><line x1="-5" y1="-22" x2="-15" y2="-55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="-15" y1="-50" x2="18" y2="-35" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/><circle cx="-15" cy="-68" r="12" fill="#fff"/><rect x="-13" y="-72" width="10" height="6" rx="2" fill="#0f172a"/></g>
-      <g id="rd" style="display:none">
-        <polygon points="-40,-88 -25,-108 -15,-94 -5,-110 7,-90 16,-65 12,-24 -34,-24" fill="#fff"/>
-        <polygon points="-35,-85 -24,-100 -15,-89 -5,-102 4,-86 -28,-72" fill="#facc15"/>
-        <circle cx="-14" cy="-70" r="12" fill="#fde047"/>
-        <ellipse cx="-10" cy="-65" rx="6" ry="3.5" fill="#dc2626"/>
-        <rect x="-26" y="-58" width="24" height="32" rx="4" fill="#18181b"/>
-        <path d="M-28,-58 L-18,-58 L-20,-34 L-28,-34 Z M-10,-58 L0,-58 L0,-34 L-8,-34 Z" fill="#facc15"/>
-        <line x1="-26" y1="-77" x2="-2" y2="-75" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M-14,-73 C-17,-77 -21,-75 -14,-69 C-7,-75 -11,-77 -14,-73 Z M-14,-29 C-18,-34 -23,-31 -14,-24 C-5,-31 -10,-34 -14,-29 Z" fill="#22c55e"/>
-      </g>
-      <g id="rm" style="display:none" transform="translate(-55, -10) rotate(-25)">
-        <polygon points="-15,0 15,0 10,-30 -10,-30" fill="#fff"/>
-        <line x1="-10" y1="-25" x2="12" y2="-5" stroke="#dc2626" stroke-width="5"/>
-        <circle cx="0" cy="-42" r="11" fill="#fed7aa"/>
-        <path d="M-11,-45 Q0,-55 11,-45" stroke="#78350f" stroke-width="5" fill="none"/>
-        <line x1="-10" y1="-25" x2="-24" y2="-40" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
-        <line x1="10" y1="-25" x2="24" y2="-40" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
+    <line class="road-line" x1="0" y1="212" x2="500" y2="212" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="24 18"/>
+    <!-- バイク＆ライダー -->
+    <g class="bounce-wrap">
+      <g id="bk" class="bike-anim" transform="translate(210, 165)">
+        <circle cx="-35" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+        <circle cx="45" cy="0" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+        <polygon points="-35,0 -10,-25 30,-25 45,0 10,-5" fill="#ef4444" id="bd"/>
+        <g id="rn"><line x1="-5" y1="-22" x2="-15" y2="-55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><line x1="-15" y1="-50" x2="18" y2="-35" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/><circle cx="-15" cy="-68" r="12" fill="#fff"/><rect x="-13" y="-72" width="10" height="6" rx="2" fill="#0f172a"/></g>
+        <g id="rd" class="dio-glow" style="display:none">
+          <polygon points="-40,-88 -25,-108 -15,-94 -5,-110 7,-90 16,-65 12,-24 -34,-24" fill="#fff"/>
+          <polygon points="-35,-85 -24,-100 -15,-89 -5,-102 4,-86 -28,-72" fill="#facc15"/>
+          <circle cx="-14" cy="-70" r="12" fill="#fde047"/>
+          <ellipse cx="-10" cy="-65" rx="6" ry="3.5" fill="#dc2626"/>
+          <rect x="-26" y="-58" width="24" height="32" rx="4" fill="#18181b"/>
+          <path d="M-28,-58 L-18,-58 L-20,-34 L-28,-34 Z M-10,-58 L0,-58 L0,-34 L-8,-34 Z" fill="#facc15"/>
+          <line x1="-26" y1="-77" x2="-2" y2="-75" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M-14,-73 C-17,-77 -21,-75 -14,-69 C-7,-75 -11,-77 -14,-73 Z M-14,-29 C-18,-34 -23,-31 -14,-24 C-5,-31 -10,-34 -14,-29 Z" fill="#22c55e"/>
+        </g>
+        <g id="rm" style="display:none" transform="translate(-55, -10) rotate(-25)">
+          <polygon points="-15,0 15,0 10,-30 -10,-30" fill="#fff"/>
+          <line x1="-10" y1="-25" x2="12" y2="-5" stroke="#dc2626" stroke-width="5"/>
+          <circle cx="0" cy="-42" r="11" fill="#fed7aa"/>
+          <path d="M-11,-45 Q0,-55 11,-45" stroke="#78350f" stroke-width="5" fill="none"/>
+          <line x1="-10" y1="-25" x2="-24" y2="-40" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
+          <line x1="10" y1="-25" x2="24" y2="-40" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
+        </g>
       </g>
     </g>
     <g id="bb" style="display:none">
