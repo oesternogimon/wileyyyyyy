@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>吉良吉影は静かに帰りたい ～真冬のシアーハートアタック～</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #120b1c;
+    color: #fff;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    height: 100vh;
+    max-height: 850px;
+    background: #231934;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(0,0,0,0.9);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 11, 28, 0.92);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 10;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .badge {
+    background: #ffd54f;
+    color: #1a1025;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 1.35;
+    margin: 0 0 8px 0;
+    color: #f3e5f5;
+    text-shadow: 2px 2px 0px #6a1b9a;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #ce93d8;
+    margin-bottom: 20px;
+  }
+  .rules {
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.65;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(206, 147, 216, 0.3);
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    width: 100%;
+  }
+  .rules p {
+    margin: 6px 0;
+  }
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 280px;
+  }
+  .btn {
+    background: linear-gradient(135deg, #8e24aa, #5e35b1);
+    color: white;
+    border: 2px solid #e1bee7;
+    padding: 14px 24px;
+    font-size: 17px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(142, 36, 170, 0.5);
+    transition: transform 0.1s;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid #b39ddb;
+    font-size: 15px;
+    padding: 11px 24px;
+    box-shadow: none;
+  }
+  #story-modal {
+    z-index: 20;
+    background: rgba(12, 7, 20, 0.96);
+  }
+  .story-card {
+    background: #2b1d3d;
+    border: 2px solid #ab47bc;
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+  .story-card h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    color: #ffd54f;
+    text-align: center;
+    border-bottom: 1px dashed rgba(255,255,255,0.2);
+    padding-bottom: 8px;
+  }
+  .story-card p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    margin: 10px 0;
+    color: #f3e5f5;
+  }
+  .highlight {
+    color: #ff8a80;
+    font-weight: bold;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(18, 11, 28, 0.78);
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .dist-text {
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff59d;
+  }
+  .temp-text {
+    font-size: 11px;
+    color: #80deea;
+    text-align: right;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ab47bc, #ffd54f);
+  }
+  #skill-area {
+    position: absolute;
+    bottom: 22px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 5;
+    pointer-events: none;
+  }
+  #kettle-btn {
+    pointer-events: auto;
+    background: linear-gradient(135deg, #ff7043, #d84315);
+    color: #fff;
+    border: 2px solid #ffccbc;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(216, 67, 21, 0.6);
+    cursor: pointer;
+  }
+  #kettle-btn:disabled {
+    background: #424242;
+    border-color: #757575;
+    color: #9e9e9e;
+    box-shadow: none;
+  }
+  .quote-popup {
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffeb3b;
+    background: rgba(0,0,0,0.75);
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin: 12px 0;
+    border: 1px solid #ffeb3b;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="dist-text">自宅まで: <span id="dist-val">1000</span>m</div>
+      <div class="temp-text">外気温: 1℃（極寒）<br>吉良体温: 36.5℃</div>
+    </div>
+    <div class="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div id="skill-area" class="hidden">
+    <button id="kettle-btn">♨️ 熱湯やかんを置く (OK)</button>
+  </div>
+
+  <div id="start-screen" class="screen">
+    <div class="badge">低予算サバイバルアクション</div>
+    <h1>吉良吉影は静かに帰りたい<br>～真冬のシアーハートアタック～</h1>
+    <div class="subtitle">平穏な自宅（川尻家）まで残り1000mを逃げ切れ！</div>
+
+    <div class="rules">
+      <p>👆 <b>【操作】</b>画面をなぞって吉良を移動（指の少し上に表示）</p>
+      <p>💣 <b>【回避】</b>迫る戦車と空気弾を避けながら1000m走れ！</p>
+      <p>♨️ <b>【やかん】</b>ボタンで熱源を置くと戦車が「コッチヲ見ロ…」と釣られるぞ！</p>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="start-btn">🏃 帰宅スタート</button>
+      <button class="btn btn-secondary" id="open-story-btn">📖 あらすじを見る</button>
+    </div>
+  </div>
+
+  <div id="story-modal" class="screen hidden">
+    <div class="story-card">
+      <h2>📖 あらすじ（低予算紙芝居）</h2>
+      <p>真冬の杜王町。いつものように「平穏な生活」を脅かす邪魔者を始末しようと、自動操縦爆弾<b>『シアーハートアタック』</b>を放った吉良吉影。</p>
+      <p>しかし、季節は<b>真冬（気温1℃）</b>。<br>周囲に熱源がなさすぎた結果、<span class="highlight">「一番体温が高い物体＝吉良吉影本人」</span>と認識されてしまった！</p>
+      <p>「しまった… Oh, no.」<br>自分のスタンドに「コッチヲ見ロ…」と執拗に追いかけられる羽目になった吉良は、果たして<b>1000m先の自宅</b>まで無事に逃げ切れるのか！？</p>
+    </div>
+    <button class="btn" id="close-story-btn">閉じる</button>
+  </div>
+
+  <div id="result-screen" class="screen hidden">
+    <div class="badge" id="result-badge">RESULT</div>
+    <h1 id="result-title">タイトル</h1>
+    <div class="quote-popup" id="result-quote">セリフ</div>
+    <p id="result-desc" style="font-size: 13.5px; line-height: 1.65; margin-bottom: 24px;"></p>
+    <button class="btn" id="retry-btn">もう一度帰宅する</button>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('game-container');
+
+const startScreen = document.getElementById('start-screen');
+const storyModal = document.getElementById('story-modal');
+const resultScreen = document.getElementById('result-screen');
+const hud = document.getElementById('hud');
+const skillArea = document.getElementById('skill-area');
+const distVal = document.getElementById('dist-val');
+const progressFill = document.getElementById('progress-fill');
+const kettleBtn = document.getElementById('kettle-btn');
+
+let width, height;
+let isPlaying = false;
+let distance = 1000;
+const MAX_DIST = 1000;
+let frameCount = 0;
+let roadOffset = 0;
+const SCROLL_SPEED = 4.2;
+
+const player = {
+  x: 0,
+  y: 0,
+  radius: 15,
+  targetX: 0,
+  targetY: 0,
+  isPanicked: false,
+  walkCycle: 0,
+  stepSide: 1,
+  breathTimer: 0
+};
+
+const sha = {
+  x: 0,
+  y: 0,
+  radius: 19,
+  speechTimer: 0,
+  speechText: ""
+};
+
+let airBullets = [];
+let kettles = [];
+let snowFlakes = [];
+let floatingTexts = [];
+let footprints = [];
+let tankTracks = [];
+let roadsideProps = [];
+let kettleCooldown = 0;
+
+function resize() {
+  width = container.clientWidth;
+  height = container.clientHeight;
+  canvas.width = width;
+  canvas.height = height;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function initSnow() {
+  snowFlakes = [];
+  for (let i = 0; i < 45; i++) {
+    snowFlakes.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.5 + 1,
+      speedY: Math.random() * 1.8 + 0.8,
+      drift: (Math.random() - 0.5) * 0.6
+    });
+  }
+}
+initSnow();
+
+document.getElementById('open-story-btn').addEventListener('click', () => {
+  storyModal.classList.remove('hidden');
+});
+document.getElementById('close-story-btn').addEventListener('click', () => {
+  storyModal.classList.add('hidden');
+});
+
+let isTouching = false;
+function updateTargetPos(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top - 58;
+  player.targetX = Math.max(36, Math.min(width - 36, x));
+  player.targetY = Math.max(85, Math.min(height - 95, y));
+}
+
+canvas.addEventListener('touchstart', (e) => {
+  if (!isPlaying) return;
+  isTouching = true;
+  updateTargetPos(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (!isPlaying || !isTouching) return;
+  e.preventDefault();
+  updateTargetPos(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => { isTouching = false; });
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!isPlaying) return;
+  isTouching = true;
+  updateTargetPos(e.clientX, e.clientY);
+});
+canvas.addEventListener('mousemove', (e) => {
+  if (!isPlaying || !isTouching) return;
+  updateTargetPos(e.clientX, e.clientY);
+});
+window.addEventListener('mouseup', () => { isTouching = false; });
+
+kettleBtn.addEventListener('click', () => {
+  if (!isPlaying || kettleCooldown > 0) return;
+  kettles.push({
+    x: player.x,
+    y: player.y,
+    life: 240
+  });
+  kettleCooldown = 420;
+  addFloatingText(player.x, player.y - 35, "♨️ 熱湯やかん設置！", "#ffab91");
+  sha.speechText = "コッチヲ見ロ…";
+  sha.speechTimer = 120;
+});
+
+function addFloatingText(x, y, text, color = "#fff") {
+  floatingTexts.push({ x, y, text, color, life: 55 });
+}
+
+function startGame() {
+  startScreen.classList.add('hidden');
+  storyModal.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  hud.classList.remove('hidden');
+  skillArea.classList.remove('hidden');
+
+  distance = MAX_DIST;
+  frameCount = 0;
+  airBullets = [];
+  kettles = [];
+  floatingTexts = [];
+  footprints = [];
+  tankTracks = [];
+  roadsideProps = [];
+  kettleCooldown = 0;
+
+  player.x = width / 2;
+  player.y = height * 0.45;
+  player.targetX = player.x;
+  player.targetY = player.y;
+  player.breathTimer = 0;
+
+  sha.x = width / 2;
+  sha.y = height * 0.85;
+  sha.speechText = "コッチヲ見ロ…";
+  sha.speechTimer = 120;
+
+  isPlaying = true;
+  requestAnimationFrame(gameLoop);
+}
+
+function endGame(isClear) {
+  isPlaying = false;
+  hud.classList.add('hidden');
+  skillArea.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+
+  const badge = document.getElementById('result-badge');
+  const title = document.getElementById('result-title');
+  const quote = document.getElementById('result-quote');
+  const desc = document.getElementById('result-desc');
+
+  if (isClear) {
+    badge.textContent = "STAGE CLEAR!";
+    badge.style.background = "#ffd54f";
+    badge.style.color = "#1a1025";
+    title.textContent = "自宅（川尻家）に無事帰宅！";
+    quote.textContent = "「ふう…今夜もぐっすり眠れそうだ…」";
+    desc.innerHTML = "真冬の誤爆という前代未聞の危機を乗り越え、暖かい自宅へ帰還した！<br>（※なお、玄関の外ではまだ戦車が雪を溶かしながらウロウロしている）";
+  } else {
+    badge.textContent = "GAME OVER";
+    badge.style.background = "#ef5350";
+    badge.style.color = "#fff";
+    title.textContent = "爆殺された…！";
+    quote.textContent = "「しまった… Oh, no.」";
+    desc.innerHTML = `自宅まであと <b>${Math.ceil(distance)}m</b> のところで自分の爆弾に追いつかれてしまった…！<br>真冬のスタンド使用は計画的に。`;
+  }
+}
+
+function spawnRoadsideProp() {
+  const types = ["pole", "angelo", "sign"];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const isLeft = Math.random() < 0.5;
+  const x = isLeft ? 16 : width - 16;
+  roadsideProps.push({ type, x, y: -40, isLeft });
+}
+function drawLowBudgetKira(x, y, isPanicked, walkCycle, breathTimer) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(0, 31, 15, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const legSwing = Math.sin(walkCycle) * 7;
+  ctx.strokeStyle = "#8e7cc3";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-6, 14);
+  ctx.lineTo(-7, 27 + legSwing);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(6, 14);
+  ctx.lineTo(7, 27 - legSwing);
+  ctx.stroke();
+
+  ctx.fillStyle = "#6d4c41";
+  ctx.fillRect(-11, 25 + legSwing, 8, 5);
+  ctx.fillRect(3, 25 - legSwing, 8, 5);
+
+  ctx.fillStyle = "#9575cd";
+  ctx.strokeStyle = "#1a1025";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-14, -8, 28, 25, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#81c784";
+  ctx.beginPath();
+  ctx.moveTo(-6, -8);
+  ctx.lineTo(6, -8);
+  ctx.lineTo(0, 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#311b92";
+  ctx.fillRect(-2.5, -6, 5, 18);
+  ctx.fillStyle = "#ffd54f";
+  ctx.fillRect(-1.5, -2, 3, 3);
+  ctx.fillRect(-1.5, 4, 3, 3);
+
+  const armSwing = isPanicked ? Math.sin(walkCycle * 2) * 8 : Math.cos(walkCycle) * 4;
+  ctx.strokeStyle = "#9575cd";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-14, -4);
+  ctx.lineTo(-20, 8 - armSwing);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(14, -4);
+  ctx.lineTo(20, 8 + armSwing);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffe0b2";
+  ctx.strokeStyle = "#1a1025";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -20, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#fdd835";
+  ctx.beginPath();
+  ctx.arc(0, -23, 14.5, Math.PI, 0);
+  ctx.lineTo(14, -18);
+  ctx.lineTo(8, -24);
+  ctx.lineTo(0, -22);
+  ctx.lineTo(-8, -24);
+  ctx.lineTo(-14, -18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (isPanicked) {
+    ctx.strokeStyle = "rgba(0,0,0,0.55)";
+    ctx.lineWidth = 1.5;
+    for (let i = -8; i <= 8; i += 4) {
+      ctx.beginPath();
+      ctx.moveTo(i, -26);
+      ctx.lineTo(i, -16);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(-5, -20, 3.5, 0, Math.PI * 2);
+    ctx.arc(5, -20, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.arc(-5, -20, 1.5, 0, Math.PI * 2);
+    ctx.arc(5, -20, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#4fc3f7";
+    ctx.beginPath();
+    ctx.arc(16, -24, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(0,0,0,0.85)";
+    ctx.fillRect(-38, -54, 76, 17);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("しまった…", 0, -42);
+  } else {
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.arc(-5, -20, 2, 0, Math.PI * 2);
+    ctx.arc(5, -20, 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -13);
+    ctx.lineTo(4, -14);
+    ctx.stroke();
+  }
+
+  if (breathTimer > 0) {
+    const alpha = breathTimer / 40;
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.7})`;
+    ctx.beginPath();
+    ctx.arc(10 + (40 - breathTimer) * 0.3, -14 - (40 - breathTimer) * 0.2, 4 + (40 - breathTimer) * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawSheerHeartAttack(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = "#212121";
+  ctx.fillRect(-22, -14, 8, 28);
+  ctx.fillRect(14, -14, 8, 28);
+
+  ctx.fillStyle = "#3949ab";
+  ctx.strokeStyle = "#ffd54f";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffd54f";
+  ctx.beginPath();
+  ctx.arc(0, -2, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-6, 4, 12, 6);
+
+  ctx.fillStyle = "#ff1744";
+  ctx.beginPath();
+  ctx.arc(-4, -3, 2.5, 0, Math.PI * 2);
+  ctx.arc(4, -3, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (sha.speechTimer > 0) {
+    ctx.fillStyle = "#ffeb3b";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    ctx.strokeText(sha.speechText, 0, -26);
+    ctx.fillText(sha.speechText, 0, -26);
+  }
+
+  ctx.restore();
+}
+function gameLoop() {
+  if (!isPlaying) return;
+  frameCount++;
+
+  distance -= 0.44;
+  if (distance <= 0) {
+    distance = 0;
+    distVal.textContent = "0";
+    progressFill.style.width = "100%";
+    endGame(true);
+    return;
+  }
+  distVal.textContent = Math.ceil(distance);
+  progressFill.style.width = `${((MAX_DIST - distance) / MAX_DIST) * 100}%`;
+
+  if (kettleCooldown > 0) {
+    kettleCooldown--;
+    kettleBtn.disabled = true;
+    kettleBtn.textContent = `♨️ お湯を沸かし中... (${Math.ceil(kettleCooldown / 60)}s)`;
+  } else {
+    kettleBtn.disabled = false;
+    kettleBtn.textContent = "♨️ 熱湯やかんを置く (OK)";
+  }
+
+  player.x += (player.targetX - player.x) * 0.25;
+  player.y += (player.targetY - player.y) * 0.25;
+  player.walkCycle += 0.35;
+
+  if (frameCount % 150 === 0) player.breathTimer = 40;
+  if (player.breathTimer > 0) player.breathTimer--;
+
+  if (frameCount % 8 === 0) {
+    player.stepSide *= -1;
+    footprints.push({
+      x: player.x + player.stepSide * 7,
+      y: player.y + 28,
+      alpha: 0.65
+    });
+  }
+
+  if (frameCount % 5 === 0) {
+    tankTracks.push({
+      x: sha.x,
+      y: sha.y + 8,
+      alpha: 0.55
+    });
+  }
+
+  if (frameCount % 95 === 0) {
+    spawnRoadsideProp();
+  }
+
+  let targetObj = player;
+  if (kettles.length > 0) {
+    targetObj = kettles[kettles.length - 1];
+  }
+  const baseSpeed = distance < 220 ? 3.15 : 2.35;
+  const dx = targetObj.x - sha.x;
+  const dy = targetObj.y - sha.y;
+  const distToTarget = Math.hypot(dx, dy);
+
+  if (distToTarget > 1) {
+    sha.x += (dx / distToTarget) * baseSpeed;
+    sha.y += (dy / distToTarget) * baseSpeed;
+  }
+
+  if (sha.speechTimer > 0) sha.speechTimer--;
+  if (frameCount % 230 === 0) {
+    sha.speechText = distance < 220 ? "コッチヲ見ロォォッ！" : "コッチヲ見ロ…";
+    sha.speechTimer = 90;
+  }
+
+  const distToPlayer = Math.hypot(player.x - sha.x, player.y - sha.y);
+  player.isPanicked = distToPlayer < 135;
+
+  if (distToPlayer < player.radius + sha.radius - 4) {
+    endGame(false);
+    return;
+  }
+
+  const spawnRate = distance < 280 ? 46 : 72;
+  if (frameCount % spawnRate === 0) {
+    const side = Math.floor(Math.random() * 3);
+    let bx, by;
+    if (side === 0) { bx = Math.random() * (width - 60) + 30; by = -20; }
+    else if (side === 1) { bx = -20; by = Math.random() * (height * 0.65); }
+    else { bx = width + 20; by = Math.random() * (height * 0.65); }
+
+    const angle = Math.atan2(player.y - by, player.x - bx);
+    const bSpeed = 3.1 + Math.random() * 1.1;
+    airBullets.push({
+      x: bx,
+      y: by,
+      vx: Math.cos(angle) * bSpeed,
+      vy: Math.sin(angle) * bSpeed,
+      radius: 11
+    });
+  }
+
+  ctx.clearRect(0, 0, width, height);
+
+  ctx.fillStyle = "#2c253b";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#cfd8dc";
+  ctx.fillRect(0, 0, 32, height);
+  ctx.fillRect(width - 32, 0, 32, height);
+
+  roadOffset = (roadOffset + SCROLL_SPEED) % 80;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([24, 24]);
+  ctx.beginPath();
+  ctx.moveTo(width / 2, roadOffset - 80);
+  ctx.lineTo(width / 2, height);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  for (let y = roadOffset - 80; y < height; y += 80) {
+    ctx.beginPath();
+    ctx.ellipse(width * 0.3, y + 20, 40, 12, 0, 0, Math.PI * 2);
+    ctx.ellipse(width * 0.72, y + 55, 35, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = tankTracks.length - 1; i >= 0; i--) {
+    const t = tankTracks[i];
+    t.y += SCROLL_SPEED;
+    t.alpha -= 0.006;
+    if (t.y > height + 20 || t.alpha <= 0) {
+      tankTracks.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = `rgba(15, 10, 25, ${t.alpha})`;
+    ctx.fillRect(t.x - 21, t.y - 3, 6, 6);
+    ctx.fillRect(t.x + 15, t.y - 3, 6, 6);
+  }
+
+  for (let i = footprints.length - 1; i >= 0; i--) {
+    const fp = footprints[i];
+    fp.y += SCROLL_SPEED;
+    fp.alpha -= 0.007;
+    if (fp.y > height + 20 || fp.alpha <= 0) {
+      footprints.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = `rgba(93, 64, 55, ${fp.alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(fp.x, fp.y, 4, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = roadsideProps.length - 1; i >= 0; i--) {
+    const p = roadsideProps[i];
+    p.y += SCROLL_SPEED;
+    if (p.y > height + 50) {
+      roadsideProps.splice(i, 1);
+      continue;
+    }
+    if (p.type === "pole") {
+      ctx.fillStyle = "#5d4037";
+      ctx.fillRect(p.x - 5, p.y - 25, 10, 30);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 25, 6, Math.PI, 0);
+      ctx.fill();
+    } else if (p.type === "angelo") {
+      ctx.fillStyle = "#78909c";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#263238";
+      ctx.font = "9px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🗿岩", p.x, p.y + 3);
+    } else {
+      ctx.fillStyle = "#ffb74d";
+      ctx.fillRect(p.x - 10, p.y - 12, 20, 16);
+      ctx.fillStyle = "#3e2723";
+      ctx.font = "bold 8px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("杜王", p.x, p.y - 1);
+    }
+  }
+
+  if (distance < 140) {
+    const houseY = (140 - distance) * 1.3 - 110;
+    ctx.fillStyle = "#4e342e";
+    ctx.strokeStyle = "#ffd54f";
+    ctx.lineWidth = 3;
+    ctx.fillRect(width / 2 - 75, houseY, 150, 95);
+    ctx.strokeRect(width / 2 - 75, houseY, 150, 95);
+    ctx.fillStyle = "#ffd54f";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🏠 川尻家（自宅）", width / 2, houseY + 52);
+  }
+
+  for (let i = kettles.length - 1; i >= 0; i--) {
+    const k = kettles[i];
+    k.life--;
+    if (k.life <= 0) {
+      kettles.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = "#eceff1";
+    ctx.beginPath();
+    ctx.arc(k.x, k.y, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#37474f";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ff5722";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("♨️熱湯", k.x, k.y - 18);
+  }
+
+  for (let i = airBullets.length - 1; i >= 0; i--) {
+    const b = airBullets[i];
+    b.x += b.vx;
+    b.y += b.vy;
+
+    if (b.x < -50 || b.x > width + 50 || b.y < -50 || b.y > height + 50) {
+      airBullets.splice(i, 1);
+      continue;
+    }
+
+    if (Math.hypot(player.x - b.x, player.y - b.y) < player.radius + b.radius - 3) {
+      endGame(false);
+      return;
+    }
+
+    ctx.fillStyle = "rgba(178, 235, 242, 0.35)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  drawLowBudgetKira(player.x, player.y, player.isPanicked, player.walkCycle, player.breathTimer);
+  drawSheerHeartAttack(sha.x, sha.y);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+  for (const s of snowFlakes) {
+    s.y += s.speedY;
+    s.x += s.drift;
+    if (s.y > height) { s.y = -5; s.x = Math.random() * width; }
+    if (s.x < 0) s.x = width;
+    if (s.x > width) s.x = 0;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y -= 0.8;
+    ft.life--;
+    if (ft.life <= 0) {
+      floatingTexts.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = ft.color;
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('retry-btn').addEventListener('click', startGame);
+</script>
+</body>
+</html>
